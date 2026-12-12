@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061311">
+  <meta name="description" content="Trade Book Analysis — clear, data-based trading performance reports for intraday, swing and long-term trading.">
+  <meta name="trade-book-analysis-build" content="4.0.0">
+  <title>Trade Book Analysis</title>
+  <link rel="manifest" href="manifest.webmanifest?v=4.0.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4.0.0">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="app.js?v=4.0.0"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <main class="app-shell">
+    <header class="brand-header">
+      <div class="brand-name">Trade Book <span>Analysis</span></div>
+      <p class="brand-subtitle" data-i18n="tagline">Trading Performance Analyzer</p>
+    </header>
+
+    <section id="setupScreen" class="screen active" aria-labelledby="setupTitle">
+      <div class="panel setup-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" data-i18n="workspace">ANALYSIS WORKSPACE</p>
+            <h1 id="setupTitle" data-i18n="startTitle">Prepare your report</h1>
+          </div>
+          <span class="status-dot" aria-hidden="true"></span>
+        </div>
+
+        <div class="field-group">
+          <label for="apiKey" data-i18n="apiKeyLabel">TradeBook Read-only API Key</label>
+          <div class="input-wrap">
+            <input id="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your TradeBook read-only API key here" aria-describedby="apiHelp">
+            <button id="toggleKey" class="reveal-button" type="button" aria-label="Show API key">Show</button>
+          </div>
+          <p id="apiHelp" class="field-help" data-i18n="apiHelp">Paste the read-only key created in TradeBook. It is used only to read your synced records and is not saved by this website.</p>
+          <div id="syncStatus" class="sync-status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="languageSelect" data-i18n="languageLabel">Language (PDF Report)</label>
+          <select id="languageSelect" class="select-control">
+            <option value="ml">മലയാളം</option>
+            <option value="en" selected>English</option>
+            <option value="zh">中文（简体）</option>
+            <option value="hi">हिन्दी</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+            <option value="bn">বাংলা</option>
+            <option value="pt">Português</option>
+            <option value="ru">Русский</option>
+          </select>
+        </div>
+
+        <div id="errorBox" class="error-box" role="alert" hidden></div>
+        <button id="analysisButton" class="primary-button" type="button">
+          <span data-i18n="analysisButton">Analysis</span>
+          <span class="button-arrow" aria-hidden="true">→</span>
+        </button>
+        <p class="privacy-note" data-i18n="privacyNote">TradeBook records are fetched securely from your Cloud API and analysed in this browser. No trade rows are sent to an AI provider.</p>
+      </div>
+      <footer class="page-footer">TRADE BOOK ANALYSIS <span>•</span> DATA-BASED REPORTING <span class="build-marker">BUILD 4.0.0</span></footer>
+    </section>
+
+    <section id="loadingScreen" class="screen loading-screen" aria-live="polite" aria-labelledby="loadingTitle">
+      <div class="loading-panel">
+        <div class="progress-ring" aria-label="Analysis progress">
+          <svg viewBox="0 0 160 160" role="img" aria-hidden="true">
+            <circle class="ring-track" cx="80" cy="80" r="68"></circle>
+            <circle id="progressCircle" class="ring-progress" cx="80" cy="80" r="68"></circle>
+          </svg>
+          <span id="progressPercent">0%</span>
+        </div>
+        <p class="eyebrow" data-i18n="workingLabel">PLEASE WAIT</p>
+        <h1 id="loadingTitle" data-i18n="loadingTitle">Analyzing Your Trading Data</h1>
+        <p class="loading-description" data-i18n="loadingDescription">We are calculating your performance and preparing your professional reports.</p>
+        <div class="progress-steps">
+          <div class="progress-step" id="stepData"><span class="step-marker"></span><span data-i18n="stepData">Processing Data</span></div>
+          <div class="progress-step" id="stepTrades"><span class="step-marker"></span><span data-i18n="stepTrades">Analyzing Trades</span></div>
+          <div class="progress-step" id="stepReports"><span class="step-marker"></span><span data-i18n="stepReports">Creating Reports</span></div>
+          <div class="progress-step" id="stepPdf"><span class="step-marker"></span><span data-i18n="stepPdf">Preparing PDF</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultsScreen" class="screen results-screen" aria-labelledby="resultsTitle">
+      <div class="results-header">
+        <p class="eyebrow" data-i18n="completeLabel">ANALYSIS COMPLETED</p>
+        <div class="success-mark" aria-hidden="true">✓</div>
+        <h1 id="resultsTitle" data-i18n="resultsTitle">Analysis Report Ready</h1>
+        <p data-i18n="resultsDescription">Your trading analysis reports are ready to download.</p>
+        <div id="resultsMeta" class="results-meta"></div>
+      </div>
+      <div class="report-list">
+        <article class="report-card"><div class="report-copy"><h2 data-i18n="intradayTitle">Intraday Trading Analysis</h2><p data-i18n="intradayDesc">Day-trading performance, costs, risk and improvement plan.</p><span id="intradayMeta" class="report-meta"></span></div><button class="download-button" type="button" data-report="intraday"><span data-i18n="downloadPdf">Download PDF</span></button></article>
+        <article class="report-card"><div class="report-copy"><h2 data-i18n="swingTitle">Swing Trading Analysis</h2><p data-i18n="swingDesc">Holding-period performance, risk and consistency.</p><span id="swingMeta" class="report-meta"></span></div><button class="download-button" type="button" data-report="swing"><span data-i18n="downloadPdf">Download PDF</span></button></article>
+        <article class="report-card"><div class="report-copy"><h2 data-i18n="longTitle">Long-Term Trading Analysis</h2><p data-i18n="longDesc">Position performance, investment growth and portfolio insights.</p><span id="longMeta" class="report-meta"></span></div><button class="download-button" type="button" data-report="longTerm"><span data-i18n="downloadPdf">Download PDF</span></button></article>
+        <article class="report-card combined-card"><div class="report-copy"><h2 data-i18n="combinedTitle">Combined Trading Analysis</h2><p data-i18n="combinedDesc">A comparison of Intraday, Swing and Long-Term trading.</p><span id="combinedMeta" class="report-meta"></span></div><button class="download-button" type="button" data-report="combined"><span data-i18n="downloadPdf">Download PDF</span></button></article>
+      </div>
+      <div class="results-actions"><p id="downloadStatus" class="download-status" aria-live="polite"></p><button id="okButton" class="primary-button ok-button" type="button" data-i18n="okButton">OK</button><p class="reset-help" data-i18n="okHelp">OK returns to the first page and clears this session.</p></div>
+    </section>
+  </main>
+  <div id="pdfStage" class="pdf-stage" aria-hidden="true"></div>
+  <script>
+  (() => {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js?v=4.0.0', { scope: './', updateViaCache: 'none' })
+        .then(registration => registration.update())
+        .catch(() => {});
+    });
+  })();
+  </script>
+</body>
+</html>
