@@ -1,9 +1,9 @@
 'use strict';
 
-/* Trade Book Analysis v4.0.0 — API-only standalone browser application.
+/* Trade Book Analysis v4.0.1 — API-only standalone browser application.
    The read-only API key is held only in memory. No key or trade data is written to storage. */
 
-const BUILD_VERSION = '4.0.0';
+const BUILD_VERSION = '4.0.1';
 const CURRENCY = 'INR';
 const LANGUAGES = {
   ml: { name: 'Malayalam', locale: 'ml-IN', dir: 'ltr' },
