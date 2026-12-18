@@ -1,9 +1,9 @@
 'use strict';
 
-/* Trade Book Analysis v4.0.4 — API-only standalone browser application.
+/* Trade Book Analysis v4.0.5 — API-only standalone browser application.
    The read-only API key is held only in memory. No key or trade data is written to storage. */
 
-const BUILD_VERSION = '4.0.4';
+const BUILD_VERSION = '4.0.5';
 const CURRENCY = 'INR';
 const LANGUAGES = {
   ml: { name: 'Malayalam', locale: 'ml-IN', dir: 'ltr' },
@@ -1071,7 +1071,28 @@ async function downloadPdf(type, button) {
         logging: false,
         windowWidth: 900,
         scrollX: 0,
-        scrollY: 0
+        scrollY: 0,
+        onclone: (clonedDocument) => {
+          // html2canvas must render the report at the viewport origin.
+          // The live stage remains off-screen; only the temporary clone is repositioned.
+          const clonedStage = clonedDocument.getElementById('pdfStage');
+          if (clonedStage) {
+            Object.assign(clonedStage.style, {
+              position: 'fixed',
+              left: '0px',
+              top: '0px',
+              right: 'auto',
+              bottom: 'auto',
+              width: '680px',
+              maxWidth: '680px',
+              margin: '0',
+              transform: 'none',
+              zIndex: '2147483647',
+              visibility: 'visible',
+              display: 'block'
+            });
+          }
+        }
       },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
       pagebreak: { mode: ['css', 'legacy'], avoid: ['.pdf-kpi', '.pdf-callout', '.pdf-table tr'] }
