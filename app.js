@@ -1,9 +1,9 @@
 'use strict';
 
-/* Trade Book Analysis v4.0.3 — API-only standalone browser application.
+/* Trade Book Analysis v4.0.4 — API-only standalone browser application.
    The read-only API key is held only in memory. No key or trade data is written to storage. */
 
-const BUILD_VERSION = '4.0.3';
+const BUILD_VERSION = '4.0.4';
 const CURRENCY = 'INR';
 const LANGUAGES = {
   ml: { name: 'Malayalam', locale: 'ml-IN', dir: 'ltr' },
@@ -1049,7 +1049,6 @@ function makeReportHtml(type) {
   return html;
 }
 async function downloadPdf(type, button) {
-  const L = PDF_LABELS[state.selectedLanguage] || PDF_LABELS.en;
   if (!state.reports || !state.metrics) { showError(t('noReport')); return; }
   if (!window.html2pdf) { $('#downloadStatus').textContent = t('errorPdf'); return; }
   if (button) { button.disabled = true; button.textContent = 'Preparing…'; }
@@ -1060,14 +1059,36 @@ async function downloadPdf(type, button) {
     await document.fonts?.ready;
     const languageName = LANGUAGES[state.selectedLanguage].name.replace(/[^a-z0-9]/gi, '-');
     const fileName = `Trade-Book-Analysis-${type}-${languageName}.pdf`;
-    await window.html2pdf().set({
+    const pdfWorker = window.html2pdf().set({
       margin: [10, 10, 12, 10],
       filename: fileName,
       image: { type: 'jpeg', quality: 0.96 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', letterRendering: true, logging: false, windowWidth: 900 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        letterRendering: true,
+        logging: false,
+        windowWidth: 900,
+        scrollX: 0,
+        scrollY: 0
+      },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
       pagebreak: { mode: ['css', 'legacy'], avoid: ['.pdf-kpi', '.pdf-callout', '.pdf-table tr'] }
-    }).from(stage.firstElementChild).save();
+    }).from(stage.firstElementChild);
+
+    const nativeDownloads = window.TradeBookNativeDownloads;
+    if (nativeDownloads && typeof nativeDownloads.saveDataUrl === 'function') {
+      const pdf = await pdfWorker.toPdf().get('pdf');
+      const dataUrl = pdf.output('datauristring');
+      if (typeof dataUrl !== 'string' || !dataUrl.toLowerCase().startsWith('data:application/pdf')) {
+        throw new Error('The PDF could not be prepared for Android Downloads.');
+      }
+      nativeDownloads.saveDataUrl(dataUrl, fileName);
+    } else {
+      await pdfWorker.save();
+    }
+
     state.downloaded.add(type);
     $('#downloadStatus').textContent = t('downloadDone', { name: fileName });
   } catch (error) {
