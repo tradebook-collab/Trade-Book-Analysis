@@ -169,12 +169,14 @@ public class MainActivity extends Activity {
     private class NativePdfBridge {
         @android.webkit.JavascriptInterface
         public void saveDataUrl(String dataUrl, String suggestedName) {
-            if (dataUrl == null || !dataUrl.startsWith("data:application/pdf;base64,")) {
+            int separator = dataUrl == null ? -1 : dataUrl.indexOf(',');
+            String dataHeader = separator > 0 ? dataUrl.substring(0, separator).toLowerCase(java.util.Locale.ROOT) : "";
+            if (separator < 0 || !dataHeader.startsWith("data:application/pdf") || !dataHeader.contains(";base64")) {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, "The PDF data was invalid.", Toast.LENGTH_LONG).show());
                 return;
             }
             try {
-                byte[] bytes = android.util.Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), android.util.Base64.DEFAULT);
+                byte[] bytes = android.util.Base64.decode(dataUrl.substring(separator + 1), android.util.Base64.DEFAULT);
                 String name = safePdfName(suggestedName);
                 fileExecutor.execute(() -> savePdf(bytes, name));
             } catch (Exception error) {
