@@ -1,7 +1,7 @@
 'use strict';
-const CACHE_NAME = 'trade-book-analysis-v4.0.5';
+const CACHE_NAME = 'trade-book-analysis-v4.0.6';
 const APP_PREFIX = 'trade-book-analysis-';
-const SHELL = ['./', './index.html', './styles.css?v=4.0.5', './app.js?v=4.0.5', './manifest.webmanifest?v=4.0.5'];
+const SHELL = ['./', './index.html', './styles.css?v=4.0.6', './app.js?v=4.0.6', './manifest.webmanifest?v=4.0.6'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
