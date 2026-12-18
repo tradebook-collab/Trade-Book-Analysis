@@ -1,9 +1,9 @@
 'use strict';
 
-/* Trade Book Analysis v4.0.1 — API-only standalone browser application.
+/* Trade Book Analysis v4.0.2 — API-only standalone browser application.
    The read-only API key is held only in memory. No key or trade data is written to storage. */
 
-const BUILD_VERSION = '4.0.1';
+const BUILD_VERSION = '4.0.2';
 const CURRENCY = 'INR';
 const LANGUAGES = {
   ml: { name: 'Malayalam', locale: 'ml-IN', dir: 'ltr' },
@@ -548,10 +548,10 @@ function safeMetricObject(metrics) {
 }
 function round(value) { return value === null || value === undefined ? null : Math.round(value * 100) / 100; }
 const TRADEBOOK_DATA_API_BASE = 'https://tradebook-data-api.tradebook2009.workers.dev';
+// The current TradeBook Cloud Data API exposes Trades only.
+// Reports and broker comparisons are derived only when the required fields exist in trade records.
 const TRADEBOOK_DATASETS = [
-  { key: 'trades', path: '/v1/trades', required: true },
-  { key: 'reports', path: '/v1/reports' },
-  { key: 'brokerData', path: '/v1/broker-data' }
+  { key: 'trades', path: '/v1/trades', required: true }
 ];
 
 async function tradeBookApiGet(path, apiKey) {
@@ -812,6 +812,22 @@ function generateProfessionalNarratives(grouped) {
     if (m.tradeCount < 10) risks.push(copy.riskSample);
 
     const actions = [copy.actionFields];
+    if (m.tradeCount === 1) {
+      risks.push(state.selectedLanguage === 'ml'
+        ? 'ഒരു ട്രേഡ് മാത്രം ഉള്ളതിനാൽ ഇത് വ്യക്തിഗത ട്രേഡ് അവലോകനമാണ്; തന്ത്രത്തിന്റെ വിജയസാധ്യതയോ സ്ഥിരതയോ ഇതിൽ നിന്ന് നിഗമനം ചെയ്യാനാവില്ല.'
+        : state.selectedLanguage === 'ar'
+          ? 'توجد صفقة واحدة فقط؛ هذا تقييم لحالة واحدة ولا يثبت ربحية الاستراتيجية أو ثباتها.'
+          : 'Only one trade is available. Treat this as a single-trade case review, not evidence of strategy profitability or consistency.');
+      actions.push(state.selectedLanguage === 'ml'
+        ? 'അടുത്ത സമാന ട്രേഡുകളിൽ എൻട്രി, സ്റ്റോപ്പ് ലോസ്, എക്സിറ്റ്, ചാർജുകൾ എന്നിവ രേഖപ്പെടുത്തി കൂടുതൽ സാമ്പിളുകൾ ശേഖരിക്കുക.'
+        : state.selectedLanguage === 'ar'
+          ? 'سجّل الدخول ووقف الخسارة والخروج والرسوم في صفقات مماثلة لاحقة واجمع عينة أكبر.'
+          : 'Record entry, stop-loss, exit and charges on the next comparable trades; collect a larger sample before judging repeatability.');
+    } else if (m.tradeCount < 10) {
+      risks.push(state.selectedLanguage === 'ml'
+        ? 'ട്രേഡ് എണ്ണം കുറവാണ്; പ്രകടന പ്രവണതകൾ ഇപ്പോഴും പ്രാഥമികമായി മാത്രം കാണുക.'
+        : 'The trade sample is small; treat performance patterns as preliminary.');
+    }
     if (m.netTotal < 0 || (m.largestLoss !== null && Math.abs(m.largestLoss) > Math.abs(m.largestWin || 0))) actions.push(copy.actionLosses);
     if (m.costRatio !== null && m.costRatio >= 5) actions.push(copy.actionCosts);
     actions.push(copy.actionReview);
