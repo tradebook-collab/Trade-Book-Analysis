@@ -1,9 +1,9 @@
 'use strict';
 
-/* Trade Book Analysis v4.0.2 — API-only standalone browser application.
+/* Trade Book Analysis v4.0.3 — API-only standalone browser application.
    The read-only API key is held only in memory. No key or trade data is written to storage. */
 
-const BUILD_VERSION = '4.0.2';
+const BUILD_VERSION = '4.0.3';
 const CURRENCY = 'INR';
 const LANGUAGES = {
   ml: { name: 'Malayalam', locale: 'ml-IN', dir: 'ltr' },
@@ -507,7 +507,7 @@ function summarizeMetrics(trades) {
     averageNet: netValues.length ? netTotal / netValues.length : null,
     manualResultCount: manual.length, winCount: wins.length, lossCount: losses.length,
     winRate: manual.length ? wins.length / manual.length * 100 : null,
-    profitFactor: negative.length ? sum(positive) / Math.abs(sum(negative)) : (positive.length ? Infinity : null),
+    profitFactor: count >= 2 ? (negative.length ? sum(positive) / Math.abs(sum(negative)) : (positive.length ? Infinity : null)) : null,
     averageWin: wins.length ? (sum(wins.map((trade) => trade.netPnl).filter((value) => value !== null)) / wins.filter((trade) => trade.netPnl !== null).length || null) : null,
     averageLoss: losses.length ? (sum(losses.map((trade) => trade.netPnl).filter((value) => value !== null)) / losses.filter((trade) => trade.netPnl !== null).length || null) : null,
     largestWin, largestLoss, maxDrawdown: ordered.length > 1 ? maxDrawdown : null,
@@ -995,7 +995,7 @@ function makeReportHtml(type) {
   const isCombined = type === 'combined';
   const title = type === 'intraday' ? t('intradayTitle') : type === 'swing' ? t('swingTitle') : type === 'longTerm' ? t('longTitle') : t('combinedTitle');
   const language = LANGUAGES[state.selectedLanguage];
-  const dateLabel = new Intl.DateTimeFormat(language.locale, { dateStyle: 'long' }).format(new Date());
+  const dateLabel = new Intl.DateTimeFormat(language.locale, { dateStyle: 'long', timeZone: 'Asia/Kolkata' }).format(new Date());
   const hasData = metrics.tradeCount > 0;
   const countKpis = [
     kpi(L.trades, formatNumber(metrics.tradeCount, 0)),
